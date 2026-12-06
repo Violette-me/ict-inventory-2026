@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICT Inventory</title>
+<style>
+:root{--navy:#0b2545;--bg:#f2f5f9;--card:#fff;--ink:#14213d;--mute:#64748b;--line:#e2e8f0;--p:#1d4ed8;--c0:#1d4ed8;--c1:#0ea5a4;--c2:#c8962e;--c3:#7c3aed;--c4:#e11d48;--warn:#b91c1c;--shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+[hidden]{display:none!important}
+#app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+aside{background:linear-gradient(180deg,#0b2545,#0a1d3a);color:#cbd5e1;padding:20px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;color:#fff;font-weight:700;font-size:1.05rem}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#1d4ed8,#0ea5a4);display:grid;place-items:center;color:#fff;flex:none}
+nav{display:flex;flex-direction:column;gap:4px;flex:1;overflow:auto}
+nav button{background:none;color:#cbd5e1;border:0;box-shadow:none;border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:flex-start;font-weight:500;white-space:nowrap}
+nav button svg{flex:none}
+nav button:hover{background:rgba(255,255,255,.08)}
+nav button.on{background:#fff;color:var(--navy);font-weight:700}
+.me{border-top:1px solid rgba(255,255,255,.15);padding-top:12px;display:flex;flex-direction:column;gap:8px;font-size:.9rem}
+.me b{color:#fff}.me small{display:block;color:#94a3b8}
+.me button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);padding:6px 12px;font-size:.85rem}
+.me .row{margin:0}
+main{padding:24px 28px 40px;width:100%;max-width:1200px}
+[id^=tab-]>*+*{margin-top:16px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px;flex-wrap:wrap;gap:8px}
+.top h1{margin:0;font-size:1.65rem;color:var(--navy);letter-spacing:-.2px}
+.top p{margin:2px 0 0;color:var(--mute);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+h2{margin:0 0 12px;font-size:1.02rem;color:var(--navy)}
+.sub{color:var(--mute);font-size:.85rem;margin:10px 0 0}
+label{display:block;font-size:.78rem;color:var(--mute);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #bfd2ff;outline-offset:1px;border-color:var(--p)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{padding:9px 16px;border:1px solid var(--p);background:var(--p);color:#fff;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;transition:background .12s}
+button:hover{background:#1e40af}
+button.alt{background:#fff;color:var(--p)}button.alt:hover{background:#eff4ff}
+button.danger{background:#fff;color:var(--warn);border-color:#e5a3a3}button.danger:hover{background:#fef2f2}
+button.small{padding:3px 11px;font-size:.82rem}
+.reader{width:100%;max-width:420px;margin-top:12px}
+.msg{margin-top:10px;font-size:.9rem;min-height:1.3em}
+.msg.err{color:var(--warn)}.msg.ok{color:#0f766e}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);background:#f8fafc;font-weight:700;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em}
+td.wrap{white-space:normal;min-width:240px}
+tbody tr:hover td{background:#f8fafc}
+.tag{font-weight:700;color:var(--navy)}
+.empty{color:var(--mute);padding:10px 0}
+.badge{background:var(--navy);color:#fff;border-radius:99px;padding:1px 10px;font-size:.78rem;margin-left:6px;font-weight:600}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:600}
+.p-use{background:#d1fae5;color:#065f46}.p-sto{background:#dbeafe;color:#1e40af}.p-rep{background:#fef3c7;color:#92400e}.p-con{background:#fee2e2;color:#991b1b}.p-adm{background:#ede9fe;color:#5b21b6}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.stat{background:#fff;border:1px solid var(--line);border-top:3px solid var(--k);border-radius:14px;padding:16px;display:flex;justify-content:space-between;align-items:center;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:2rem;line-height:1.15;color:var(--navy)}
+.stat span{font-size:.74rem;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.stat .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#eef2f7;color:var(--k)}
+.s0{--k:#1d4ed8}.s1{--k:#0ea5a4}.s2{--k:#c8962e}.s3{--k:#7c3aed}.s4{--k:#e11d48}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.bar{display:grid;grid-template-columns:110px 1fr 36px;gap:8px;align-items:center;font-size:.9rem;margin:8px 0}
+.bar i{display:block;height:12px;border-radius:99px;animation:grow .7s ease-out}
+@keyframes grow{from{width:0}}
+.bar em{font-style:normal;text-align:right;font-weight:700}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.info{font-size:.9rem;color:var(--mute);margin-top:6px;min-height:1.3em}
+.ucards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.ucard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;font-weight:500}
+.ucard:hover{background:#f8fafc}
+.ucard b{color:var(--navy)}.ucard small{color:var(--mute)}.ucard .big{font-size:1.8rem;font-weight:700;color:var(--p);line-height:1.2}
+.ucard.on{border-color:var(--p);background:#eff4ff;box-shadow:0 0 0 2px #bfd2ff}
+.chip{display:inline-block;background:#eef2f7;border-radius:99px;padding:3px 12px;font-size:.85rem;margin:2px 4px 2px 0}
+dialog{border:0;border-radius:16px;padding:20px;width:min(640px,94vw);box-shadow:0 20px 60px rgba(11,37,69,.4);color:var(--ink)}
+dialog::backdrop{background:rgba(11,37,69,.6)}
+#login{position:fixed;inset:0;background:linear-gradient(135deg,#0b2545,#13315c 55%,#1d4ed8);display:grid;place-items:center;padding:16px;z-index:10}
+#login .card{width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#login h1{margin:0;font-size:1.5rem;color:var(--navy)}
+#login p{margin:0 0 14px;color:var(--mute);font-size:.9rem}
+#login p.sys{margin:0 0 8px;font-weight:600}
+#login .grid{grid-template-columns:1fr}
+body.staff .adm{display:none!important}
+#qsheet{display:none}
+.qlabel{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:10px;border:1px dashed #999;border-radius:8px;color:#000;background:#fff}
+.qlabel small{color:#555}
+#qbody{display:grid;place-items:center}
+@media(max-width:860px){
+#app{grid-template-columns:1fr}
+aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;gap:8px}
+.brand span{display:none}
+nav{flex-direction:row;flex:1 1 100%;order:3}
+.me{border:0;padding:0;flex-direction:row;align-items:center;margin-left:auto}
+.me small{display:none}
+main{padding:16px}}
+@media print{
+body>*:not(#qdlg):not(#qsheet){display:none!important}
+body.sheet #qdlg,body:not(.sheet) #qsheet{display:none!important}
+body.sheet #qsheet{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.noprint{display:none!important}
+body{background:#fff}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form class="card" id="loginForm" autocomplete="off">
+    <h1>ICT Inventory</h1>
+    <p class="sys">Equipment Management System</p>
+    <p id="loginHint">Sign in to continue.</p>
+    <div class="grid">
+      <div><label for="lu">Username</label><input id="lu" required></div>
+      <div><label for="lp">Password</label><input id="lp" type="password" required minlength="4"></div>
+      <div id="confirmBox" hidden><label for="lc">Confirm password</label><input id="lc" type="password"></div>
+    </div>
+    <div class="row"><button type="submit" id="loginBtn">Sign in</button></div>
+    <div class="msg err" id="loginMsg" role="alert"></div>
+  </form>
+</div>
+
+<div id="app" hidden>
+<aside>
+  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><span>ICT Inventory</span></div>
+  <nav id="tabs"></nav>
+  <div class="me"><div id="whoami"></div><div class="row"><button id="chpw">Change password</button><button id="logout">Sign out</button></div></div>
+</aside>
+<main>
+<div class="top"><div><h1 id="pageTitle"></h1><p id="pageSub"></p></div></div>
+
+<!-- DASHBOARD -->
+<div id="tab-dash">
+  <div class="stats" id="stats"></div>
+  <div class="two" style="margin-top:16px">
+    <div class="card"><h2>Equipment by type</h2><div id="byType"></div></div>
+    <div class="card"><h2>Equipment by status</h2><div id="byStatus"></div></div>
+    <div class="card"><h2>Equipment by unit</h2><div id="byUnit"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Gave and received by unit</h2>
+    <div class="tw"><table><thead><tr><th>Unit</th><th>Items held</th><th>Gave</th><th>Received</th></tr></thead><tbody id="flow"></tbody></table></div>
+    <div class="empty" id="flowEmpty">Add units in the Units tab to see this table.</div></div>
+  <div class="card" style="margin-top:16px"><h2>Recent transfers</h2>
+    <div class="tw"><table><thead><tr><th>Date</th><th>Tag</th><th>From</th><th>To</th><th>Received by</th></tr></thead><tbody id="recent"></tbody></table></div>
+    <div class="empty" id="recentEmpty">No transfers recorded yet.</div></div>
+</div>
+
+<!-- ITEMS -->
+<div id="tab-items" hidden>
+  <div class="card">
+    <h2>Add or edit equipment</h2>
+    <div class="row" style="margin-top:0"><button type="button" class="alt scanbtn" data-reader="reader" data-target="tag">Scan barcode / QR</button></div>
+    <div class="reader" id="reader"></div>
+    <form id="itemForm" autocomplete="off" style="margin-top:12px">
+      <div class="grid">
+        <div><label for="tag">Asset tag / barcode *</label><input id="tag" required></div>
+        <div><label for="type">Equipment type</label><select id="type"><option>Laptop</option><option>Desktop</option><option>Monitor</option><option>Printer</option><option>Server</option><option>Switch</option><option>Router</option><option>Firewall</option><option>NAS</option><option>UPS</option><option>Phone</option><option>Other</option></select></div>
+        <div><label for="brand">Brand</label><input id="brand"></div>
+        <div><label for="model">Model</label><input id="model"></div>
+        <div><label for="serial">Serial number</label><input id="serial"></div>
+        <div><label for="ip">IP / MAC address</label><input id="ip"></div>
+        <div><label for="unit">Unit / office</label><select id="unit"></select></div>
+        <div><label for="user">Assigned to</label><input id="user"></div>
+        <div><label for="status">Status</label><select id="status"><option>In use</option><option>In storage</option><option>For repair</option><option>Condemned</option></select></div>
+      </div>
+      <div style="margin-top:12px"><label for="notes">Notes</label><textarea id="notes" rows="2"></textarea></div>
+      <div class="row"><button type="submit" id="saveBtn">Save item</button><button type="button" class="alt" id="clearBtn">Clear form</button></div>
+      <div class="msg" id="itemMsg" role="status"></div>
+    </form>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>Repository</h2>
+    <div class="grid"><input id="search" placeholder="Search tag, serial, unit, name…" aria-label="Search items"><select id="ufilter" aria-label="Filter by unit"></select></div>
+    <div class="row">
+      <button class="alt" id="csvBtn">Export CSV</button>
+      <button class="alt adm" id="importBtn">Import CSV</button>
+      <input type="file" id="importFile" accept=".csv" hidden>
+      <button class="alt" id="qAllBtn">Print QR labels</button>
+    </div>
+    <div class="tw" style="margin-top:12px"><table>
+      <thead><tr><th>Tag</th><th>Type</th><th>Brand / Model</th><th>Serial</th><th>Unit</th><th>Assigned to</th><th>Status</th><th></th></tr></thead>
+      <tbody id="rows"></tbody></table></div>
+    <div class="empty" id="empty">No items yet. Scan a barcode or type a tag to add the first one.</div>
+  </div>
+</div>
+
+<!-- TRANSFERS -->
+<div id="tab-xfer" hidden>
+  <div class="card">
+    <h2>Record a transfer</h2>
+    <div class="row" style="margin-top:0"><button type="button" class="alt scanbtn" data-reader="reader2" data-target="xtag">Scan barcode / QR</button></div>
+    <div class="reader" id="reader2"></div>
+    <form id="xferForm" autocomplete="off" style="margin-top:12px">
+      <div class="grid">
+        <div><label for="xtag">Asset tag *</label><input id="xtag" required></div>
+        <div><label for="xto">Give to unit *</label><select id="xto" required></select></div>
+        <div><label for="xrecv">Received by (name) *</label><input id="xrecv" required></div>
+        <div><label for="xissue">Issued by (name)</label><input id="xissue"></div>
+        <div><label for="xdate">Date</label><input id="xdate" type="date"></div>
+        <div><label for="xrem">Remarks</label><input id="xrem"></div>
+      </div>
+      <div class="info" id="xinfo"></div>
+      <div class="row"><button type="submit">Save transfer</button></div>
+      <div class="msg" id="xmsg" role="status"></div>
+    </form>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>Transfer history</h2>
+    <input id="xsearch" placeholder="Search tag, unit, name…" aria-label="Search transfers">
+    <div class="row"><button class="alt" id="xcsv">Export CSV</button></div>
+    <div class="tw" style="margin-top:12px"><table>
+      <thead><tr><th>Date</th><th>Tag</th><th>From</th><th>To</th><th>Received by</th><th>Issued by</th><th>Remarks</th><th></th></tr></thead>
+      <tbody id="xrows"></tbody></table></div>
+    <div class="empty" id="xempty">No transfers recorded yet.</div>
+  </div>
+</div>
+
+<!-- UNITS -->
+<div id="tab-units" hidden>
+  <div class="card">
+    <h2>Add a unit</h2>
+    <form id="unitForm" autocomplete="off">
+      <div class="grid">
+        <div><label for="uname">Unit / office name *</label><input id="uname" required></div>
+        <div><label for="uhead">Head / officer in charge</label><input id="uhead"></div>
+        <div><label for="ucontact">Contact number / email</label><input id="ucontact"></div>
+        <div><label for="uloc">Location / room</label><input id="uloc"></div>
+        <div><label for="unotes">Remarks</label><input id="unotes"></div>
+      </div>
+      <div class="row"><button type="submit">Add unit</button></div>
+      <div class="msg" id="umsg" role="status"></div>
+    </form>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>Units</h2>
+    <div class="tw"><table><thead><tr><th>Unit</th><th>Head</th><th>Contact</th><th>Location</th><th>Items</th><th></th></tr></thead><tbody id="urows"></tbody></table></div>
+    <div class="empty" id="uempty">No units yet. Add your offices or units above.</div>
+  </div>
+</div>
+
+<!-- UNIT EQUIPMENT -->
+<div id="tab-unitview" hidden>
+  <div class="card"><h2>Select a unit</h2><div class="ucards" id="ucards"></div></div>
+  <div class="card" id="uvDetail" hidden>
+    <div class="top" style="margin-bottom:8px"><div><h2 id="uvTitle" style="margin:0;font-size:1.2rem"></h2><p id="uvMeta"></p></div><button class="alt" id="uvCsv">Export this unit (CSV)</button></div>
+    <div id="uvChips"></div>
+    <input id="uvSearch" placeholder="Search within this unit…" style="margin-top:10px" aria-label="Search within unit">
+    <div class="tw" style="margin-top:12px"><table><thead><tr><th>Tag</th><th>Type</th><th>Brand / Model</th><th>Serial</th><th>IP / MAC</th><th>Assigned to</th><th>Status</th><th></th></tr></thead><tbody id="uvRows"></tbody></table></div>
+    <div class="empty" id="uvEmpty">No equipment found.</div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div id="tab-hist" hidden>
+  <div class="card"><h2>Change history <span class="badge" id="hN"></span></h2>
+    <div class="grid"><input id="hsearch" placeholder="Search user, item, details…" aria-label="Search history"><select id="hact" aria-label="Filter by action"><option value="">All actions</option><option>Added</option><option>Edited</option><option>Deleted</option><option>Transfer</option><option>Import</option><option>Restore</option><option>User</option><option>Sign in</option><option>Sign out</option><option>Failed sign-in</option></select></div>
+    <div class="row"><button class="alt" id="hCsv">Export full history (CSV)</button></div>
+    <div class="tw" style="margin-top:12px"><table><thead><tr><th>Date &amp; time</th><th>User</th><th>Action</th><th>Item / record</th><th>Details</th></tr></thead><tbody id="hRows"></tbody></table></div>
+    <div class="empty" id="hEmpty">No history yet.</div>
+    <p class="sub">Shows the latest 500 matching entries. Export the CSV for the full log.</p></div>
+</div>
+
+<!-- USERS -->
+<div id="tab-users" hidden>
+  <div class="card"><h2>Add a user</h2>
+    <form id="userForm" autocomplete="off"><div class="grid">
+      <div><label for="nuser">Username</label><input id="nuser" required></div>
+      <div><label for="npass">Password</label><input id="npass" type="password" minlength="4" required></div>
+      <div><label for="nrole">Access level</label><select id="nrole"><option value="staff">Staff: Dashboard and Items only</option><option value="admin">Admin: full access</option></select></div>
+    </div><div class="row"><button type="submit">Add user</button></div><div class="msg" id="usmg" role="status"></div></form></div>
+  <div class="card"><h2>Users</h2>
+    <div class="tw"><table><thead><tr><th>Username</th><th>Access</th><th>Created</th><th></th></tr></thead><tbody id="usRows"></tbody></table></div></div>
+</div>
+
+<!-- ALL DATA -->
+<div id="tab-all" hidden>
+  <div class="card"><h2>🗂️ Everything saved in the system</h2>
+    <input id="asearch" placeholder="Search all items, transfers and units…" aria-label="Search all data">
+    <div class="row"><button class="alt" id="bkBtn">Download full backup (JSON)</button><button class="alt" id="rsBtn">Restore from backup</button><input type="file" id="rsFile" accept=".json" hidden></div>
+    <div class="msg" id="amsg" role="status"></div></div>
+  <div class="card"><h2>📦 Items <span class="badge" id="aiN"></span></h2>
+    <div class="tw"><table><thead><tr><th>Tag</th><th>Type</th><th>Brand</th><th>Model</th><th>Serial</th><th>IP / MAC</th><th>Unit</th><th>Assigned to</th><th>Status</th><th>Notes</th><th></th></tr></thead><tbody id="aiRows"></tbody></table></div>
+    <div class="empty" id="aiE">No items to show.</div></div>
+  <div class="card"><h2>🔁 Transfers <span class="badge" id="axN"></span></h2>
+    <div class="tw"><table><thead><tr><th>Date</th><th>Tag</th><th>From</th><th>To</th><th>Received by</th><th>Issued by</th><th>Remarks</th><th></th></tr></thead><tbody id="axRows"></tbody></table></div>
+    <div class="empty" id="axE">No transfers to show.</div></div>
+  <div class="card"><h2>🏢 Units <span class="badge" id="auN"></span></h2>
+    <div class="tw"><table><thead><tr><th>Unit</th><th>Head</th><th>Contact</th><th>Location</th><th>Items</th><th></th></tr></thead><tbody id="auRows"></tbody></table></div>
+    <div class="empty" id="auE">No units to show.</div></div>
+</div>
+
+</main>
+</div>
+
+<dialog id="dlg"><form id="dlgForm"><h2 id="dlgTitle"></h2><div class="grid" id="dlgBody"></div>
+  <div class="row"><button type="submit">Save changes</button><button type="button" class="alt" id="dlgCancel">Cancel</button></div>
+  <div class="msg err" id="dlgMsg" role="alert"></div></form></dialog>
+
+<dialog id="qdlg"><div id="qbody"></div>
+  <div class="row noprint"><button id="qprint">Print label</button><button class="alt" id="qclose">Close</button></div></dialog>
+<div id="qsheet"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const F=['tag','type','brand','model','serial','ip','unit','user','status','notes'];
+const XF=['date','tag','from','to','receivedBy','issuedBy','remarks'];
+const DK='ict-data-v2',UK='ict-users-v1',SK='ict-session';
+let D={items:[],units:[],transfers:[],history:[]},users=[],editing=null;
+try{D=Object.assign(D,JSON.parse(localStorage.getItem(DK)||'{}'))}catch(e){}
+if(!D.items.length){try{const old=JSON.parse(localStorage.getItem('ict-inventory-v1')||'[]');
+  D.items=old.map(i=>Object.assign({},i,{unit:i.location||''}));
+  D.items.forEach(i=>{if(i.unit&&!D.units.some(u=>u.name===i.unit))D.units.push({name:i.unit,head:''})})}catch(e){}}
+try{users=JSON.parse(localStorage.getItem(UK)||'[]')}catch(e){}
+users.forEach(x=>{if(!x.role)x.role='admin'});
+const save=()=>{try{localStorage.setItem(DK,JSON.stringify(D))}catch(e){alert('Could not save to browser storage.')}};
+const say=(id,t,err)=>{const m=$(id);m.textContent=t;m.className='msg '+(err?'err':'ok')};
+const today=()=>new Date().toISOString().slice(0,10);
+
+/* ---------- login & roles (browser-only gate) ---------- */
+let me=null;
+const isAdmin=()=>!!me&&me.role==='admin';
+const saveUsers=()=>localStorage.setItem(UK,JSON.stringify(users));
+function log(action,target,detail){D.history.unshift({ts:new Date().toISOString(),user:me?me.u:'(not signed in)',action,target:target||'',detail:detail||''});if(D.history.length>5000)D.history.length=5000}
+async function hash(p,s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=0;const t=s+p;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return'x'+h}}
+function loginMode(){const first=!users.length;$('confirmBox').hidden=!first;$('lc').required=first;
+  $('loginBtn').textContent=first?'Create admin account':'Sign in';
+  $('loginHint').textContent=first?'First time here: create the administrator account.':'Sign in to continue.'}
+$('loginForm').onsubmit=async e=>{
+  e.preventDefault();const u=$('lu').value.trim(),p=$('lp').value;
+  if(!users.length){
+    if(p!==$('lc').value){$('loginMsg').textContent='Passwords do not match.';return}
+    const salt=Math.random().toString(36).slice(2);users=[{u,salt,h:await hash(p,salt),role:'admin',created:today()}];
+    saveUsers();enter(u,1);return}
+  const rec=users.find(x=>x.u===u);
+  if(rec&&rec.h===await hash(p,rec.salt))enter(u,1);
+  else{$('loginMsg').textContent='Wrong username or password.';log('Failed sign-in',u,'Wrong username or password');save()}
+};
+function enter(u,fresh){
+  me=users.find(x=>x.u===u);sessionStorage.setItem(SK,u);$('login').hidden=true;$('app').hidden=false;
+  document.body.classList.toggle('staff',!isAdmin());
+  $('whoami').innerHTML=`<b>${esc(u)}</b><small>${isAdmin()?'Administrator':'Staff · dashboard and items'}</small>`;
+  $('lp').value='';$('lc').value='';$('loginMsg').textContent='';
+  if(fresh){log('Sign in',u,isAdmin()?'Administrator':'Staff');save()}
+  buildNav();showTab('dash')}
+$('logout').onclick=()=>{stopScan();log('Sign out',me.u,'');save();sessionStorage.removeItem(SK);me=null;document.body.classList.remove('staff');$('app').hidden=true;$('login').hidden=false;loginMode()};
+
+/* ---------- tabs ---------- */
+const ICO={grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+box:'<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/>',
+layers:'<path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>',
+repeat:'<path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+db:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',
+tool:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'};
+const ic=(n,z=18)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[n]}</svg>`;
+const TABS=[['dash','Dashboard','grid',0],['items','Items','box',0],['unitview','Unit Equipment','layers',1],['xfer','Transfers','repeat',1],['units','Units','home',1],['all','All Data','db',1],['hist','History','clock',1],['users','Users','users',1]];
+function buildNav(){$('tabs').innerHTML=TABS.filter(t=>!t[3]||isAdmin()).map(t=>`<button data-tab="${t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('')}
+function showTab(t){stopScan();
+  const x=TABS.find(v=>v[0]===t&&(!v[3]||isAdmin()))||TABS[0];t=x[0];
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  TABS.forEach(v=>$('tab-'+v[0]).hidden=v[0]!==t);
+  $('pageTitle').textContent=x[1];
+  $('pageSub').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})+' · '+(isAdmin()?'Administrator':'Staff');
+  renderAll()}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.tab)};
+
+/* ---------- helpers ---------- */
+const TYPES=['Laptop','Desktop','Monitor','Printer','Server','Switch','Router','Firewall','NAS','UPS','Phone','Other'],STATUSES=['In use','In storage','For repair','Condemned'];
+const PC={'In use':'p-use','In storage':'p-sto','For repair':'p-rep','Condemned':'p-con'};
+const AC={Added:'p-use',Edited:'p-sto',Deleted:'p-con',Transfer:'p-adm',User:'p-adm','Failed sign-in':'p-con','Sign in':'p-rep','Sign out':'p-rep'};
+const pill=s=>s?`<span class="pill ${PC[s]||'p-sto'}">${esc(s)}</span>`:'';
+const count=(arr,k)=>arr.reduce((o,i)=>{const v=i[k]||'(none)';o[v]=(o[v]||0)+1;return o},{});
+const diff=(a,b,fs)=>fs.filter(f=>(a[f]||'')!==(b[f]||'')).map(f=>f+': '+(a[f]||'—')+' → '+(b[f]||'—')).join('; ');
+const fmt=ts=>{const d=new Date(ts);return isNaN(d)?ts:d.toLocaleString()};
+function bars(o){const e=Object.entries(o).sort((a,b)=>b[1]-a[1]);if(!e.length)return'<div class="empty">No data yet.</div>';
+  const m=e[0][1];return e.map(([k,v],n)=>`<div class="bar"><span title="${esc(k)}">${esc(k)}</span><div><i style="width:${v/m*100}%;background:var(--c${n%5})"></i></div><em>${v}</em></div>`).join('')}
+function fillUnits(){[['unit','— none —'],['xto','Choose unit…'],['ufilter','All units']].forEach(([id,l])=>{const s=$(id),cur=s.value;
+  s.innerHTML=`<option value="">${l}</option>`+D.units.map(u=>`<option>${esc(u.name)}</option>`).join('');s.value=cur})}
+const has=(o,fs,q)=>!q||fs.some(f=>String(o[f]||'').toLowerCase().includes(q));
+const itemRow=(i,full)=>`<tr><td class="tag">${esc(i.tag)}</td><td>${esc(i.type)}</td>`+(full?`<td>${esc(i.brand)}</td><td>${esc(i.model)}</td>`:`<td>${esc((i.brand+' '+i.model).trim())}</td>`)+`<td>${esc(i.serial)}</td>`+(full?`<td>${esc(i.ip)}</td>`:'')+`<td>${esc(i.unit)}</td><td>${esc(i.user)}</td><td>${pill(i.status)}</td>`+(full?`<td>${esc(i.notes)}</td>`:'')+`<td><button class="small alt" data-e="${esc(i.tag)}">Edit</button> <button class="small alt" data-q="${esc(i.tag)}">QR</button> <button class="small danger adm" data-d="${esc(i.tag)}">Delete</button></td></tr>`;
+const xRow=({t,idx})=>`<tr><td>${esc(t.date)}</td><td class="tag">${esc(t.tag)}</td><td>${esc(t.from||'—')}</td><td>${esc(t.to)}</td><td>${esc(t.receivedBy)}</td><td>${esc(t.issuedBy)}</td><td>${esc(t.remarks)}</td><td><button class="small alt" data-xe="${idx}">Edit</button></td></tr>`;
+const xList=q=>D.transfers.map((t,idx)=>({t,idx})).filter(({t})=>has(t,XF,q));
+const unitRow=u=>`<tr><td class="tag">${esc(u.name)}</td><td>${esc(u.head)}</td><td>${esc(u.contact)}</td><td>${esc(u.location)}</td><td>${D.items.filter(i=>i.unit===u.name).length}</td><td><button class="small alt" data-ue="${esc(u.name)}">Edit</button> <button class="small danger" data-u="${esc(u.name)}">Delete</button></td></tr>`;
+
+/* ---------- render ---------- */
+function renderAll(){fillUnits();renderDash();renderItems();
+  if(isAdmin()){renderUnitView();renderX();renderUnits();renderAllData();renderHist();renderUsers()}}
+function renderDash(){
+  const it=D.items;
+  $('stats').innerHTML=[[it.length,'Total equipment','box'],[it.filter(i=>i.status==='In use').length,'In use','check'],[it.filter(i=>i.status==='For repair').length,'For repair','tool'],[D.units.length,'Units','home'],[D.transfers.length,'Transfers','repeat']].map(([n,l,k],j)=>`<div class="stat s${j}"><div><span>${l}</span><b>${n}</b></div><div class="ic">${ic(k,22)}</div></div>`).join('');
+  $('byType').innerHTML=bars(count(it,'type'));$('byStatus').innerHTML=bars(count(it,'status'));$('byUnit').innerHTML=bars(count(it,'unit'));
+  $('flow').innerHTML=D.units.map(u=>`<tr><td class="tag">${esc(u.name)}</td><td>${it.filter(i=>i.unit===u.name).length}</td><td>${D.transfers.filter(t=>t.from===u.name).length}</td><td>${D.transfers.filter(t=>t.to===u.name).length}</td></tr>`).join('');
+  $('flowEmpty').hidden=D.units.length>0;
+  const r=D.transfers.slice(0,8);
+  $('recent').innerHTML=r.map(t=>`<tr><td>${esc(t.date)}</td><td class="tag">${esc(t.tag)}</td><td>${esc(t.from||'—')}</td><td>${esc(t.to)}</td><td>${esc(t.receivedBy)}</td></tr>`).join('');
+  $('recentEmpty').hidden=r.length>0;
+}
+function renderItems(){const q=$('search').value.toLowerCase(),uf=$('ufilter').value;
+  $('rows').innerHTML=D.items.filter(i=>(!uf||i.unit===uf)&&has(i,F,q)).map(i=>itemRow(i)).join('');$('empty').hidden=D.items.length>0}
+function renderX(){const q=$('xsearch').value.toLowerCase();$('xrows').innerHTML=xList(q).map(xRow).join('');$('xempty').hidden=D.transfers.length>0}
+function renderUnits(){$('urows').innerHTML=D.units.map(unitRow).join('');$('uempty').hidden=D.units.length>0}
+function renderAllData(){const q=$('asearch').value.toLowerCase();
+  const I=D.items.filter(i=>has(i,F,q)),X=xList(q),U=D.units.filter(u=>has(u,['name','head','contact','location','notes'],q));
+  $('aiRows').innerHTML=I.map(i=>itemRow(i,1)).join('');$('axRows').innerHTML=X.map(xRow).join('');$('auRows').innerHTML=U.map(unitRow).join('');
+  $('aiN').textContent=I.length+' of '+D.items.length;$('axN').textContent=X.length+' of '+D.transfers.length;$('auN').textContent=U.length+' of '+D.units.length;
+  $('aiE').hidden=I.length>0;$('axE').hidden=X.length>0;$('auE').hidden=U.length>0}
+$('asearch').oninput=renderAllData;
+let selUnit=null;
+function renderUnitView(){
+  const names=[...D.units.map(u=>u.name)];if(D.items.some(i=>!i.unit))names.push('');
+  $('ucards').innerHTML=names.map(n=>{const l=D.items.filter(i=>(i.unit||'')===n),u=D.units.find(x=>x.name===n)||{};
+    return `<button type="button" class="ucard${selUnit===n?' on':''}" data-uv="${esc(n)}"><b>${esc(n||'No unit assigned')}</b><small>${esc(u.head||' ')}</small><span class="big">${l.length}</span><small>${l.filter(i=>i.status==='In use').length} in use · ${l.filter(i=>i.status==='For repair').length} for repair</small></button>`}).join('')||'<div class="empty">No units yet. Add them in the Units tab.</div>';
+  const det=$('uvDetail');det.hidden=selUnit===null||!names.includes(selUnit);if(det.hidden)return;
+  const u=D.units.find(x=>x.name===selUnit)||{},q=$('uvSearch').value.toLowerCase();
+  const all=D.items.filter(i=>(i.unit||'')===selUnit),l=all.filter(i=>has(i,F,q));
+  $('uvTitle').textContent=selUnit||'Equipment with no unit';
+  $('uvMeta').innerHTML=[u.head&&'Head: '+esc(u.head),u.contact&&'Contact: '+esc(u.contact),u.location&&'Location: '+esc(u.location),u.notes&&esc(u.notes)].filter(Boolean).join(' · ')||'&nbsp;';
+  $('uvChips').innerHTML=Object.entries(count(all,'type')).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="chip">${esc(k)} <b>${v}</b></span>`).join('');
+  $('uvRows').innerHTML=l.map(i=>`<tr><td class="tag">${esc(i.tag)}</td><td>${esc(i.type)}</td><td>${esc((i.brand+' '+i.model).trim())}</td><td>${esc(i.serial)}</td><td>${esc(i.ip)}</td><td>${esc(i.user)}</td><td>${pill(i.status)}</td><td><button class="small alt" data-e="${esc(i.tag)}">Edit</button></td></tr>`).join('');
+  $('uvEmpty').hidden=l.length>0}
+$('uvSearch').oninput=renderUnitView;
+$('uvCsv').onclick=()=>dl('ict-'+(selUnit||'no-unit'),F,D.items.filter(i=>(i.unit||'')===selUnit));
+function renderHist(){const q=$('hsearch').value.toLowerCase(),a=$('hact').value;
+  const all=D.history.filter(h=>(!a||h.action===a)&&has(h,['user','action','target','detail'],q)),l=all.slice(0,500);
+  $('hRows').innerHTML=l.map(h=>`<tr><td>${esc(fmt(h.ts))}</td><td>${esc(h.user)}</td><td><span class="pill ${AC[h.action]||'p-sto'}">${esc(h.action)}</span></td><td class="tag">${esc(h.target)}</td><td class="wrap">${esc(h.detail)}</td></tr>`).join('');
+  $('hEmpty').hidden=l.length>0;$('hN').textContent=all.length}
+$('hsearch').oninput=$('hact').onchange=renderHist;
+$('hCsv').onclick=()=>dl('ict-history',['ts','user','action','target','detail'],D.history);
+function renderUsers(){$('usRows').innerHTML=users.map(x=>`<tr><td class="tag">${esc(x.u)}${me&&x.u===me.u?' <small>(you)</small>':''}</td><td>${x.role==='admin'?'<span class="pill p-adm">Admin</span>':'<span class="pill p-sto">Staff</span>'}</td><td>${esc(x.created||'')}</td><td><button class="small alt" data-pw="${esc(x.u)}">Reset password</button> <button class="small alt" data-rl="${esc(x.u)}">Make ${x.role==='admin'?'staff':'admin'}</button> <button class="small danger" data-ud="${esc(x.u)}">Delete</button></td></tr>`).join('')}
+
+/* ---------- edit dialog ---------- */
+let dlgOk=null;
+function edit(title,spec,vals,ok){
+  $('dlgTitle').textContent=title;
+  $('dlgBody').innerHTML=spec.map(s=>{const cur=vals[s.k]||'';let c;
+    if(s.opts){const o2=s.opts.includes(cur)?s.opts:[...s.opts,cur];
+      c=`<select data-k="${s.k}">${o2.map(o=>`<option value="${esc(o)}"${o===cur?' selected':''}>${esc(o)||'— none —'}</option>`).join('')}</select>`}
+    else if(s.area)c=`<textarea data-k="${s.k}" rows="2">${esc(cur)}</textarea>`;
+    else c=`<input data-k="${s.k}" type="${s.type||'text'}" value="${esc(cur)}"${s.req?' required':''}>`;
+    return `<div${s.area?' style="grid-column:1/-1"':''}><label>${s.label}</label>${c}</div>`}).join('');
+  $('dlgMsg').textContent='';dlgOk=ok;$('dlg').showModal()}
+$('dlgForm').onsubmit=e=>{e.preventDefault();const o={};$('dlgBody').querySelectorAll('[data-k]').forEach(x=>o[x.dataset.k]=x.value.trim());
+  const err=dlgOk(o);if(err){$('dlgMsg').textContent=err;return}$('dlg').close()};
+$('dlgCancel').onclick=()=>$('dlg').close();
+
+/* ---------- scanner ---------- */
+let sc=null,scBtn=null;
+function stopScan(){if(!sc)return;const s=sc;sc=null;s.stop().then(()=>s.clear()).catch(()=>{});if(scBtn){scBtn.textContent='Scan barcode / QR';scBtn=null}}
+document.querySelectorAll('.scanbtn').forEach(b=>b.onclick=()=>{
+  if(sc){stopScan();return}
+  if(typeof Html5Qrcode==='undefined'){alert('Scanner library did not load. Check your connection, or type the tag manually.');return}
+  const target=$(b.dataset.target);sc=new Html5Qrcode(b.dataset.reader,{experimentalFeatures:{useBarCodeDetectorIfSupported:true},verbose:false});scBtn=b;
+  sc.start({facingMode:'environment'},{fps:10,qrbox:(w,h)=>{const m=Math.floor(Math.min(w,h)*.75);return{width:Math.min(w-10,Math.floor(m*1.4)),height:m}}},txt=>{target.value=txt;stopScan();target.dispatchEvent(new Event('input'));target.dispatchEvent(new Event('change'))},()=>{})
+    .then(()=>b.textContent='Stop camera').catch(()=>{sc=null;scBtn=null;alert('Camera unavailable. Allow camera access (page must be on https), or type the tag manually.')});
+});
+
+/* ---------- scan from photo (fallback) + QR labels ---------- */
+document.querySelectorAll('.scanbtn').forEach(b=>{
+  const f=document.createElement('input');f.type='file';f.accept='image/*';f.capture='environment';f.hidden=true;
+  const p=document.createElement('button');p.type='button';p.className='alt';p.textContent='Scan from photo';
+  p.onclick=()=>f.click();
+  f.onchange=()=>{const file=f.files[0];if(!file)return;
+    if(typeof Html5Qrcode==='undefined'){alert('Scanner library did not load. Check your connection.');return}
+    stopScan();const h=new Html5Qrcode(b.dataset.reader);
+    h.scanFile(file,false).then(txt=>{const t=$(b.dataset.target);t.value=txt;t.dispatchEvent(new Event('input'));t.dispatchEvent(new Event('change'))})
+      .catch(()=>alert('No QR code or barcode found in that photo. Try again closer, steady and well lit.'))
+      .finally(()=>{try{h.clear()}catch(e){}f.value=''})};
+  b.after(p,f)});
+const labelHTML=i=>`<div class="qlabel"><div class="qr" data-tag="${esc(i.tag)}"></div><b>${esc(i.tag)}</b><small>${esc((i.type+' '+i.brand+' '+i.model).trim())}</small><small>${esc(i.unit)}</small></div>`;
+function paintQR(root){root.querySelectorAll('.qr').forEach(el=>{el.innerHTML='';new QRCode(el,{text:el.dataset.tag,width:130,height:130,correctLevel:QRCode.CorrectLevel.M})})}
+function showQR(tag){if(typeof QRCode==='undefined'){alert('QR library did not load. Check your connection.');return}
+  const i=D.items.find(x=>x.tag===tag);if(!i)return;
+  document.body.classList.remove('sheet');$('qbody').innerHTML=labelHTML(i);paintQR($('qbody'));$('qdlg').showModal()}
+$('qprint').onclick=()=>window.print();
+$('qclose').onclick=()=>$('qdlg').close();
+window.onafterprint=()=>document.body.classList.remove('sheet');
+$('qAllBtn').onclick=()=>{
+  if(typeof QRCode==='undefined'){alert('QR library did not load. Check your connection.');return}
+  const q=$('search').value.toLowerCase(),l=D.items.filter(i=>has(i,F,q));
+  if(!l.length){alert('No items to print.');return}
+  const sh=$('qsheet');sh.innerHTML=l.map(i=>labelHTML(i)).join('');paintQR(sh);
+  document.body.classList.add('sheet');setTimeout(()=>window.print(),300)};
+
+/* ---------- items ---------- */
+function editItem(tag){const i=D.items.find(x=>x.tag===tag);if(!i)return;
+  edit('Edit '+tag,[{k:'tag',label:'Asset tag',req:1},{k:'type',label:'Equipment type',opts:TYPES},{k:'brand',label:'Brand'},{k:'model',label:'Model'},{k:'serial',label:'Serial number'},{k:'ip',label:'IP / MAC address'},{k:'unit',label:'Unit / office',opts:['',...D.units.map(u=>u.name)]},{k:'user',label:'Assigned to'},{k:'status',label:'Status',opts:STATUSES},{k:'notes',label:'Notes',area:1}],i,o=>{
+    if(!o.tag)return'Asset tag is required.';
+    if(o.tag!==tag&&D.items.some(x=>x.tag===o.tag))return'That tag already exists.';
+    if(o.tag!==tag)D.transfers.forEach(t=>{if(t.tag===tag)t.tag=o.tag});
+    const ch=diff(i,o,F);Object.assign(i,o);if(ch)log('Edited',o.tag,ch);save();renderAll()})}
+function delItem(tag){const i=D.items.find(x=>x.tag===tag);if(!i||!confirm('Delete '+tag+'?'))return;
+  D.items=D.items.filter(x=>x.tag!==tag);log('Deleted',tag,[i.type,i.brand,i.model,i.unit].filter(Boolean).join(' · '));save();renderAll()}
+$('tag').onchange=()=>{const t=$('tag').value.trim();if(D.items.some(i=>i.tag===t)){$('tag').value='';say('itemMsg',t+' is already in the repository. Opening it for editing.');editItem(t)}};
+$('clearBtn').onclick=()=>{$('itemForm').reset();say('itemMsg','')};
+$('itemForm').onsubmit=e=>{e.preventDefault();const r={};F.forEach(f=>r[f]=$(f).value.trim());
+  if(D.items.some(i=>i.tag===r.tag)){say('itemMsg','That tag already exists.',1);return}
+  D.items.unshift(r);log('Added',r.tag,[r.type,r.brand,r.model,r.unit].filter(Boolean).join(' · '));save();$('itemForm').reset();renderAll();say('itemMsg','Saved '+r.tag+'.')};
+$('search').oninput=renderItems;$('ufilter').onchange=renderItems;
+
+/* ---------- transfers ---------- */
+$('xdate').value=today();
+$('xtag').oninput=$('xtag').onchange=()=>{const i=D.items.find(x=>x.tag===$('xtag').value.trim());
+  $('xinfo').textContent=i?`${i.type} ${i.brand} ${i.model} — currently at ${i.unit||'no unit'}${i.user?', with '+i.user:''}.`:($('xtag').value?'Tag not found in the repository.':'')};
+$('xferForm').onsubmit=e=>{e.preventDefault();
+  const tag=$('xtag').value.trim(),i=D.items.find(x=>x.tag===tag),to=$('xto').value;
+  if(!i){say('xmsg','Tag not found. Add the item in the Items tab first.',1);return}
+  if(to===i.unit){say('xmsg','The item is already in '+to+'.',1);return}
+  D.transfers.unshift({date:$('xdate').value||today(),tag,from:i.unit||'',to,receivedBy:$('xrecv').value.trim(),issuedBy:$('xissue').value.trim(),remarks:$('xrem').value.trim()});
+  log('Transfer',tag,(i.unit||'no unit')+' → '+to+', received by '+$('xrecv').value.trim());i.unit=to;i.user=$('xrecv').value.trim();save();$('xferForm').reset();$('xdate').value=today();$('xinfo').textContent='';
+  renderAll();say('xmsg','Transfer saved. '+tag+' is now in '+to+'.')};
+$('xsearch').oninput=renderX;
+
+/* ---------- units, users & admin actions ---------- */
+const UNITF=['name','head','contact','location','notes'];
+$('unitForm').onsubmit=e=>{e.preventDefault();if(!isAdmin())return;const name=$('uname').value.trim();
+  if(D.units.some(u=>u.name.toLowerCase()===name.toLowerCase())){say('umsg','That unit already exists.',1);return}
+  const u={name,head:$('uhead').value.trim(),contact:$('ucontact').value.trim(),location:$('uloc').value.trim(),notes:$('unotes').value.trim()};
+  D.units.push(u);log('Added','Unit '+name,[u.head,u.location].filter(Boolean).join(' · '));save();$('unitForm').reset();renderAll();say('umsg','Added '+name+'.')};
+function delUnit(n){if(D.items.some(i=>i.unit===n)){alert('Move or reassign the equipment in '+n+' (use the Transfers tab) before deleting this unit.');return}
+  if(confirm('Delete unit '+n+'?')){D.units=D.units.filter(u=>u.name!==n);if(selUnit===n)selUnit=null;log('Deleted','Unit '+n,'');save();renderAll()}}
+function editUnit(n){const u=D.units.find(x=>x.name===n);if(!u)return;
+  edit('Edit unit',[{k:'name',label:'Unit / office name',req:1},{k:'head',label:'Head / officer in charge'},{k:'contact',label:'Contact number / email'},{k:'location',label:'Location / room'},{k:'notes',label:'Remarks',area:1}],u,o=>{
+    if(!o.name)return'Unit name is required.';
+    if(o.name!==n&&D.units.some(x=>x.name.toLowerCase()===o.name.toLowerCase()))return'That unit already exists.';
+    if(o.name!==n){D.items.forEach(i=>{if(i.unit===n)i.unit=o.name});D.transfers.forEach(t=>{if(t.from===n)t.from=o.name;if(t.to===n)t.to=o.name});if(selUnit===n)selUnit=o.name}
+    const ch=diff(u,o,UNITF);Object.assign(u,o);if(ch)log('Edited','Unit '+o.name,ch);save();renderAll()})}
+function editX(idx){const t=D.transfers[idx];if(!t)return;
+  edit('Edit transfer of '+t.tag,[{k:'date',label:'Date',type:'date'},{k:'receivedBy',label:'Received by (name)',req:1},{k:'issuedBy',label:'Issued by (name)'},{k:'remarks',label:'Remarks'}],t,o=>{
+    if(!o.receivedBy)return'Receiver name is required.';
+    const ch=diff(t,o,['date','receivedBy','issuedBy','remarks']);Object.assign(t,o);if(ch)log('Edited',t.tag,'Transfer record: '+ch);save();renderAll()})}
+$('userForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin())return;const u=$('nuser').value.trim();
+  if(users.some(x=>x.u.toLowerCase()===u.toLowerCase())){say('usmg','That username already exists.',1);return}
+  const salt=Math.random().toString(36).slice(2),role=$('nrole').value;
+  users.push({u,salt,h:await hash($('npass').value,salt),role,created:today()});saveUsers();log('User',u,'Created as '+role);save();
+  $('userForm').reset();renderAll();say('usmg','User '+u+' added.')};
+const admins=()=>users.filter(x=>x.role==='admin').length;
+function resetPw(name){edit('Set new password for '+name,[{k:'p',label:'New password (min 4 characters)',type:'password',req:1}],{},o=>{
+  if(o.p.length<4)return'Use at least 4 characters.';setPw(name,o.p)})}
+async function setPw(name,p){const x=users.find(u=>u.u===name);if(!x)return;x.salt=Math.random().toString(36).slice(2);x.h=await hash(p,x.salt);saveUsers();log('User',name,'Password changed');save();renderAll()}
+$('chpw').onclick=()=>resetPw(me.u);
+function toggleRole(name){const x=users.find(u=>u.u===name);if(!x)return;
+  if(name===me.u){alert('You cannot change your own access level.');return}
+  x.role=x.role==='admin'?'staff':'admin';saveUsers();log('User',name,'Access changed to '+x.role);save();renderAll()}
+function delUser(name){const x=users.find(u=>u.u===name);if(!x)return;
+  if(name===me.u){alert('You cannot delete your own account.');return}
+  if(x.role==='admin'&&admins()<2){alert('At least one administrator must remain.');return}
+  if(confirm('Delete user '+name+'?')){users=users.filter(u=>u.u!==name);saveUsers();log('User',name,'Deleted');save();renderAll()}}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-e],[data-q],[data-d],[data-xe],[data-ue],[data-u],[data-uv],[data-pw],[data-rl],[data-ud]');if(!el||!me)return;const d=el.dataset,A=isAdmin();
+  if(d.e!==undefined)editItem(d.e);
+  if(d.q!==undefined)showQR(d.q);
+  if(d.d!==undefined&&A)delItem(d.d);
+  if(d.xe!==undefined&&A)editX(+d.xe);
+  if(d.ue!==undefined&&A)editUnit(d.ue);
+  if(d.u!==undefined&&A)delUnit(d.u);
+  if(d.uv!==undefined&&A){selUnit=d.uv;renderUnitView()}
+  if(d.pw!==undefined&&A)resetPw(d.pw);
+  if(d.rl!==undefined&&A)toggleRole(d.rl);
+  if(d.ud!==undefined&&A)delUser(d.ud)});
+
+/* ---------- backup ---------- */
+$('bkBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='ict-backup-'+today()+'.json';a.click()};
+$('rsBtn').onclick=()=>$('rsFile').click();
+$('rsFile').onchange=e=>{const f=e.target.files[0];if(!f||!isAdmin())return;
+  f.text().then(t=>{try{const j=JSON.parse(t);if(!Array.isArray(j.items)||!Array.isArray(j.units)||!Array.isArray(j.transfers))throw 0;
+    if(!confirm('Replace ALL current data with this backup?'))return;D=Object.assign({history:[]},j);log('Restore','Backup','Data restored from backup file');save();renderAll();say('amsg','Backup restored.')}catch(x){say('amsg','That file is not a valid backup.',1)}e.target.value=''})};
+
+/* ---------- CSV ---------- */
+const cell=v=>{v=String(v??'');return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function dl(name,fields,rows){if(!rows.length){alert('Nothing to export yet.');return}
+  const csv=[fields.join(',')].concat(rows.map(r=>fields.map(f=>cell(r[f])).join(','))).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=name+'-'+today()+'.csv';a.click()}
+$('csvBtn').onclick=()=>dl('ict-items',F,D.items);
+$('xcsv').onclick=()=>dl('ict-transfers',XF,D.transfers);
+function parseCSV(t){const rows=[];let r=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}
+    else if(ch==='\n'){r.push(c);rows.push(r);r=[];c=''}else if(ch!=='\r')c+=ch}
+  if(c||r.length){r.push(c);rows.push(r)}return rows}
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{const rows=parseCSV(t.replace(/^\ufeff/,'')),head=rows.shift()||[];let n=0;
+    rows.forEach(r=>{const rec={};F.forEach(k=>{const j=head.indexOf(k);rec[k]=j>=0?(r[j]||'').trim():''});if(!rec.tag)return;
+      if(rec.unit&&!D.units.some(u=>u.name===rec.unit))D.units.push({name:rec.unit,head:''});
+      const idx=D.items.findIndex(i=>i.tag===rec.tag);if(idx>=0)D.items[idx]=rec;else D.items.push(rec);n++});
+    log('Import','Items',n+' rows imported from CSV');save();renderAll();say('itemMsg','Imported '+n+' rows.');e.target.value=''})};
+
+/* ---------- start ---------- */
+const s=sessionStorage.getItem(SK);
+if(s&&users.some(u=>u.u===s))enter(s);else loginMode();
+</script>
+</body>
+</html>
